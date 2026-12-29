@@ -1,0 +1,7 @@
+.env*
+node_modules
+.next
+supabase
+tests
+*.tsbuildinfo
+.DS_Store
