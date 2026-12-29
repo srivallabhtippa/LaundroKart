@@ -21,6 +21,9 @@ function Choice({ type, name, checked, onChange, children, className = 'choice' 
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
 const keys = <K extends string>(map: Record<K, string>) => Object.keys(map) as K[]
 
+/** Phones show four weeks first; the rest is one tap away. */
+const PHONE_DAYS = 28
+
 export function BookingForm({ today, taken, lastName }: { today: string; taken: string[]; lastName: string }) {
   const [name, setName] = useState(lastName)
   const [date, setDate] = useState('')
@@ -32,6 +35,7 @@ export function BookingForm({ today, taken, lastName }: { today: string; taken: 
   const [drinks, setDrinks] = useState<DrinkKey[]>([])
   const [ofAge, setOfAge] = useState(false)
   const [reply, setReply] = useState<(Reply & { date: string }) | null>(null)
+  const [allDays, setAllDays] = useState(false)
   const [pending, start] = useTransition()
 
   const first = addDays(today, MIN_DAYS_AHEAD)
@@ -66,13 +70,14 @@ export function BookingForm({ today, taken, lastName }: { today: string; taken: 
         <fieldset>
           <legend>Pick a day</legend>
           <p className="hint">Book at least {MIN_DAYS_AHEAD} days ahead. Crossed-out days are taken.</p>
-          <div className="calendar">
+          <div className={allDays ? 'calendar all' : 'calendar'}>
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <b key={d} aria-hidden="true">{d}</b>)}
             {days.map((d, i) => {
               const isTaken = taken.includes(d)
+              const later = i >= PHONE_DAYS ? ' later' : ''
               const showMonth = i === 0 || d.endsWith('-01')
               return (
-                <label key={d} className={isTaken ? 'day taken' : 'day'}>
+                <label key={d} className={(isTaken ? 'day taken' : 'day') + later}>
                   <input type="radio" name="date" checked={date === d} disabled={isTaken || d < first}
                     onChange={() => setDate(d)} aria-label={formatDate(d) + (isTaken ? ', taken' : '')} />
                   <span>{Number(d.slice(8))}{showMonth && <small>{formatDate(d, { month: 'short' })}</small>}</span>
@@ -80,6 +85,7 @@ export function BookingForm({ today, taken, lastName }: { today: string; taken: 
               )
             })}
           </div>
+          {!allDays && <button type="button" className="link more" onClick={() => setAllDays(true)}>Show later days</button>}
         </fieldset>
 
         <fieldset>
@@ -151,6 +157,7 @@ export function BookingForm({ today, taken, lastName }: { today: string; taken: 
       </div>
 
       <aside className="ticket">
+        <div className="summary">
         <h2>{date ? formatDate(date) : 'No day picked yet'}</h2>
         <dl>
           <div><dt>Machines</dt><dd>{labels(SETS, keys(SETS).filter((k) => sets.includes(k))) || 'None picked'}</dd></div>
@@ -166,8 +173,15 @@ export function BookingForm({ today, taken, lastName }: { today: string; taken: 
           <div><dt>Lunch</dt><dd>{lunch ? LUNCHES[lunch] : 'None'}</dd></div>
           <div><dt>Drinks</dt><dd>{labels(DRINKS, drinks) || 'None'}</dd></div>
         </dl>
+        </div>
+        <div className="action">
         {shown && <p className={shown.ok ? 'note' : 'error'} role={shown.ok ? 'status' : 'alert'}>{shown.message}</p>}
+        <p className="picked" aria-hidden="true">
+          <strong>{date ? formatDate(date, { weekday: 'short', day: 'numeric', month: 'short' }) : 'No day picked'}</strong>
+          <span>{coins} coins</span>
+        </p>
         <button className="primary" disabled={pending}>{pending ? 'Booking…' : 'Book this day'}</button>
+        </div>
       </aside>
     </form>
   )

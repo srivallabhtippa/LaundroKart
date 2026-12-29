@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Familjen_Grotesk } from 'next/font/google'
 import type { ReactNode } from 'react'
 import './globals.css'
@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   description: 'Book a laundry day with friends.',
   robots: { index: false },
 }
+
+export const viewport: Viewport = { themeColor: '#14213d', viewportFit: 'cover' }
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
